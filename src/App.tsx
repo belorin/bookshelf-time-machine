@@ -3,10 +3,11 @@ import './App.css'
 import { ArchiveNote } from './components/ArchiveNote'
 import { BookDetailPanel } from './components/BookDetailPanel'
 import { ModeToggle } from './components/ModeToggle'
+import { ShelfStyleToggle } from './components/ShelfStyleToggle'
 import { ShelfView } from './components/ShelfView'
 import { YearNavigator } from './components/YearNavigator'
 import { sampleBooks } from './data/sampleBooks'
-import type { BibliographicRecord, ShelfMode } from './types'
+import type { BibliographicRecord, ShelfMode, ShelfStyle } from './types'
 import { getBooksForMode } from './utils/bookFilters'
 
 const minYear = 1900
@@ -27,6 +28,7 @@ function getEmptyMessage(mode: ShelfMode, year: number) {
 function App() {
   const [selectedYear, setSelectedYear] = useState(1935)
   const [mode, setMode] = useState<ShelfMode>('cumulative')
+  const [shelfStyle, setShelfStyle] = useState<ShelfStyle>('study')
   const [selectedBook, setSelectedBook] = useState<BibliographicRecord>()
 
   const visibleBooks = useMemo(
@@ -66,7 +68,10 @@ function App() {
           maxYear={maxYear}
           onYearChange={handleYearChange}
         />
-        <ModeToggle mode={mode} onModeChange={handleModeChange} />
+        <div className="toggle-stack">
+          <ModeToggle mode={mode} onModeChange={handleModeChange} />
+          <ShelfStyleToggle shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle} />
+        </div>
       </section>
 
       <section className="workspace">
@@ -86,6 +91,7 @@ function App() {
           </div>
           <ShelfView
             books={visibleBooks}
+            shelfStyle={shelfStyle}
             selectedBook={selectedBook}
             emptyMessage={getEmptyMessage(mode, selectedYear)}
             onSelectBook={setSelectedBook}

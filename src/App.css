@@ -61,6 +61,7 @@
 
 .year-navigator,
 .mode-toggle,
+.shelf-style-toggle,
 .detail-panel,
 .archive-note {
   border: 1px solid rgba(104, 78, 49, 0.22);
@@ -78,12 +79,14 @@
 
 .year-step,
 .mode-toggle button,
+.shelf-style-toggle button,
 .book-spine {
   font: inherit;
 }
 
 .year-step,
-.mode-toggle button {
+.mode-toggle button,
+.shelf-style-toggle button {
   border: 1px solid rgba(80, 58, 36, 0.32);
   background: #efe2c3;
   color: #3b2c21;
@@ -130,20 +133,39 @@
   justify-content: space-between;
 }
 
-.mode-toggle {
+.toggle-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.mode-toggle,
+.shelf-style-toggle {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   padding: 12px;
 }
 
-.mode-toggle button {
+.shelf-style-toggle {
+  justify-content: flex-end;
+}
+
+.shelf-style-toggle span {
+  color: #685542;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mode-toggle button,
+.shelf-style-toggle button {
   min-height: 42px;
   padding: 0 14px;
   white-space: nowrap;
 }
 
-.mode-toggle button.active {
+.mode-toggle button.active,
+.shelf-style-toggle button.active {
   background: #4b3323;
   color: #f5dfb0;
   border-color: #4b3323;
@@ -183,31 +205,93 @@
 
 .shelf-view {
   min-height: 620px;
-  padding: 28px 24px 20px;
+  padding: 28px 24px 18px;
   background:
-    linear-gradient(rgba(71, 47, 27, 0.34), rgba(71, 47, 27, 0.12)),
+    linear-gradient(180deg, rgba(23, 13, 8, 0.38), rgba(23, 13, 8, 0.08) 22%, rgba(23, 13, 8, 0.28)),
     repeating-linear-gradient(90deg, #765030 0 18px, #6b472a 18px 38px, #815a36 38px 56px);
   border: 12px solid #4c321f;
   box-shadow: inset 0 0 36px rgba(24, 13, 6, 0.42), 0 18px 40px rgba(50, 31, 18, 0.22);
 }
 
+.shelf-study {
+  background:
+    linear-gradient(180deg, rgba(22, 12, 8, 0.42), rgba(58, 36, 21, 0.08) 34%, rgba(23, 13, 8, 0.32)),
+    repeating-linear-gradient(90deg, #714729 0 16px, #5f3b23 16px 32px, #815330 32px 54px);
+}
+
+.shelf-bookstore {
+  background:
+    linear-gradient(180deg, rgba(57, 44, 31, 0.5), rgba(91, 74, 52, 0.18) 28%, rgba(38, 28, 20, 0.28)),
+    radial-gradient(circle at 18% 26%, rgba(227, 207, 164, 0.15), transparent 17rem),
+    repeating-linear-gradient(91deg, #6f5137 0 20px, #62462f 20px 42px, #7b5c3d 42px 64px);
+  border-color: #513b28;
+}
+
+.shelf-archive {
+  background:
+    linear-gradient(180deg, rgba(41, 44, 41, 0.28), rgba(238, 229, 204, 0.08) 34%, rgba(36, 33, 28, 0.18)),
+    repeating-linear-gradient(90deg, #6b6657 0 22px, #5e594c 22px 44px, #747061 44px 66px);
+  border-color: #555043;
+}
+
 .wood-shelf {
+  position: relative;
   display: flex;
   align-items: end;
   min-height: 142px;
-  margin-bottom: 18px;
-  padding: 0 14px 13px;
-  background: linear-gradient(to bottom, transparent 0 calc(100% - 17px), #3d2618 calc(100% - 17px), #8a5b33 100%);
-  box-shadow: inset 0 -8px 12px rgba(36, 22, 12, 0.35);
+  margin-bottom: 16px;
+  padding: 0 14px 17px;
+  background:
+    linear-gradient(to bottom, rgba(14, 8, 5, 0.32), transparent 22%),
+    linear-gradient(to bottom, transparent 0 calc(100% - 21px), #2d1d13 calc(100% - 21px), #8a5b33 calc(100% - 6px), #4a2f1d 100%);
+  box-shadow: inset 0 -10px 14px rgba(30, 18, 10, 0.42), inset 0 12px 18px rgba(14, 8, 4, 0.22);
+  overflow: hidden;
+}
+
+.wood-shelf::before {
+  position: absolute;
+  inset: 12px 10px 26px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 10%, transparent 90%, rgba(0, 0, 0, 0.22));
+  content: '';
+  pointer-events: none;
+}
+
+.wood-shelf::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 13px;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 157, 0.2), transparent),
+    repeating-linear-gradient(90deg, rgba(255, 231, 174, 0.1) 0 17px, rgba(0, 0, 0, 0.1) 17px 35px);
+  box-shadow: 0 -9px 16px rgba(12, 7, 4, 0.38);
+  content: '';
+  pointer-events: none;
 }
 
 .shelf-books {
+  position: relative;
   display: flex;
   align-items: end;
-  gap: 4px;
+  gap: var(--row-gap);
   width: 100%;
   min-height: 126px;
-  overflow: hidden;
+  padding-left: var(--row-inset);
+  overflow: visible;
+  z-index: 1;
+}
+
+.shelf-archive .wood-shelf {
+  min-height: 148px;
+  background:
+    linear-gradient(to bottom, rgba(17, 18, 16, 0.2), transparent 23%),
+    linear-gradient(to bottom, transparent 0 calc(100% - 20px), #35342e calc(100% - 20px), #767064 calc(100% - 6px), #454137 100%);
+}
+
+.shelf-bookstore .wood-shelf {
+  min-height: 139px;
+  margin-bottom: 13px;
 }
 
 .book-spine {
@@ -218,25 +302,51 @@
   flex: 0 0 var(--spine-width);
   width: var(--spine-width);
   height: var(--spine-height);
-  min-width: 18px;
-  max-height: 196px;
-  padding: 8px 2px;
+  min-width: 12px;
+  max-height: 216px;
+  margin-bottom: var(--baseline-offset);
+  padding: 11px 3px 22px;
   border: 1px solid rgba(31, 19, 13, 0.5);
   background:
-    linear-gradient(rgba(255, 246, 220, var(--age-tint)), rgba(39, 24, 17, 0.18)),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.23), transparent 18%, rgba(255, 255, 255, 0.12) 52%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(180deg, rgba(255, 244, 214, var(--edge-wear)) 0 2px, transparent 18px, transparent calc(100% - 20px), rgba(42, 27, 17, 0.22) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, var(--paper-texture)) 0 1px, transparent 1px 5px),
+    linear-gradient(rgba(255, 246, 220, var(--age-tint)), rgba(39, 24, 17, 0.2)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 16%, rgba(255, 255, 255, 0.15) 52%, rgba(0, 0, 0, 0.24)),
     var(--spine-color);
   color: #f7e8c7;
-  box-shadow: inset 4px 0 7px rgba(255, 244, 210, 0.14), inset -4px 0 8px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 3px 0 6px rgba(255, 244, 210, 0.14),
+    inset -4px 0 8px rgba(0, 0, 0, 0.32),
+    3px 0 8px rgba(20, 12, 7, 0.22);
   cursor: pointer;
+  transform: rotate(var(--spine-tilt));
+  transform-origin: bottom center;
+  transition: transform 140ms ease, filter 140ms ease;
 }
 
-.book-spine:nth-child(5n) {
-  transform: rotate(-1.5deg);
+.book-spine:hover {
+  filter: brightness(1.06);
+  transform: translateY(-3px) rotate(var(--spine-tilt));
 }
 
-.book-spine:nth-child(7n) {
-  transform: rotate(1.4deg);
+.book-spine::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 38% var(--mark-offset), rgba(255, 238, 194, 0.26) 0 1px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 238, 203, 0.28), transparent 12%, transparent 86%, rgba(0, 0, 0, 0.22));
+  content: '';
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.book-spine::after {
+  position: absolute;
+  inset: 0;
+  border-left: 1px solid rgba(255, 233, 180, 0.16);
+  border-right: 1px solid rgba(0, 0, 0, 0.3);
+  content: '';
+  pointer-events: none;
 }
 
 .book-spine.selected {
@@ -247,6 +357,7 @@
 
 .book-spine:focus-visible,
 .mode-toggle button:focus-visible,
+.shelf-style-toggle button:focus-visible,
 .year-step:focus-visible,
 .year-slider:focus-visible {
   outline: 3px solid #b88a34;
@@ -262,6 +373,56 @@
   font-size: 12px;
   line-height: 1.1;
   font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.38);
+  z-index: 1;
+}
+
+.title-가로 .spine-title {
+  width: calc(var(--spine-width) - 7px);
+  max-height: none;
+  writing-mode: horizontal-tb;
+  font-size: 10px;
+  line-height: 1.18;
+  word-break: keep-all;
+}
+
+.title-무제 .spine-title {
+  max-width: calc(var(--spine-width) - 6px);
+  color: rgba(255, 241, 205, 0.7);
+  font-size: 9px;
+  writing-mode: horizontal-tb;
+}
+
+.format-잡지 {
+  align-items: flex-start;
+  padding-top: 15px;
+  border-color: rgba(48, 37, 25, 0.38);
+  border-radius: 1px;
+  color: #3b3028;
+}
+
+.format-잡지 .spine-title {
+  color: rgba(43, 35, 29, 0.78);
+  text-shadow: none;
+}
+
+.format-팸플릿 {
+  border-color: rgba(72, 57, 37, 0.35);
+  box-shadow: inset 1px 0 4px rgba(255, 255, 255, 0.24), 1px 0 4px rgba(20, 12, 7, 0.14);
+}
+
+.binding-양장 {
+  border-radius: 2px 2px 0 0;
+  box-shadow:
+    inset 5px 0 8px rgba(255, 239, 201, 0.14),
+    inset -5px 0 9px rgba(0, 0, 0, 0.34),
+    4px 0 9px rgba(20, 12, 7, 0.25);
+}
+
+.condition-낡음,
+.condition-heavy-wear {
+  filter: saturate(0.86);
 }
 
 .spine-year {
@@ -271,6 +432,76 @@
   transform: translateX(-50%);
   color: rgba(255, 239, 198, 0.86);
   font-size: 10px;
+  z-index: 1;
+}
+
+.spine-top-rule {
+  position: absolute;
+  top: 7px;
+  right: 4px;
+  left: 4px;
+  height: 1px;
+  background: rgba(255, 234, 188, 0.38);
+}
+
+.spine-band {
+  position: absolute;
+  top: 36%;
+  right: -1px;
+  left: -1px;
+  min-height: 20px;
+  padding-top: 2px;
+  background: rgba(241, 220, 166, 0.9);
+  border-block: 1px solid rgba(61, 43, 29, 0.28);
+  color: rgba(47, 34, 24, 0.72);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  z-index: 2;
+}
+
+.publisher-mark {
+  position: absolute;
+  bottom: 21px;
+  left: 50%;
+  width: min(18px, calc(var(--spine-width) - 4px));
+  height: 14px;
+  transform: translateX(-50%);
+  border-top: 1px solid rgba(255, 234, 188, 0.28);
+  color: rgba(255, 238, 201, 0.72);
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+  z-index: 1;
+}
+
+.library-sticker {
+  position: absolute;
+  right: 3px;
+  bottom: 8px;
+  left: 3px;
+  min-height: 15px;
+  padding: 1px 1px 0;
+  background: var(--label-tone);
+  border: 1px solid rgba(55, 42, 31, 0.32);
+  color: rgba(45, 36, 29, 0.72);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow: hidden;
+  text-align: center;
+  z-index: 3;
+}
+
+.aging-marks {
+  position: absolute;
+  inset: 2px;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(55, 35, 22, 0.22) 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 63%, rgba(255, 236, 192, 0.2) 0 1px, transparent 2px),
+    linear-gradient(180deg, rgba(255, 244, 216, var(--edge-wear)), transparent 20%, transparent 76%, rgba(31, 19, 12, calc(var(--edge-wear) * 0.7)));
+  pointer-events: none;
+  z-index: 2;
 }
 
 .detail-panel {
@@ -393,6 +624,15 @@
   .mode-toggle {
     display: grid;
     grid-template-columns: 1fr;
+  }
+
+  .shelf-style-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .shelf-style-toggle span {
+    grid-column: 1 / -1;
   }
 
   .workspace {

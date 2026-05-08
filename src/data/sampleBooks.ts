@@ -1,4 +1,12 @@
-import type { BibliographicRecord, MaterialType, VerifiedLevel } from '../types'
+import type {
+  BibliographicRecord,
+  BookBinding,
+  BookCondition,
+  BookFormat,
+  MaterialType,
+  SpineTitleDirection,
+  VerifiedLevel,
+} from '../types'
 
 const titles = [
   '경성의 새벽 독본',
@@ -113,12 +121,76 @@ const subjects = ['문학', '역사', '사회', '교육', '과학', '생활', '�
 const colors = ['#5f2f25', '#7a4a2e', '#314f43', '#2f4858', '#6f5131', '#73434c', '#3f4d30', '#8b6b3f', '#49372f', '#5a5f45']
 const types: MaterialType[] = ['단행본', '잡지', '팸플릿', '시집', '논문집']
 const levels: VerifiedLevel[] = ['미검증 샘플', '서지 구조 샘플', '형식 점검 샘플']
+const conditions: BookCondition[] = ['깨끗함', '빛바램', '낡음', '심한 마모']
+const bindings: BookBinding[] = ['양장', '반양장', '무선', '중철', '미상']
+
+function getPhysicalProfile(index: number, materialType: MaterialType) {
+  const isMagazine = materialType === '잡지'
+  const isPamphlet = materialType === '팸플릿'
+  const isPoetry = materialType === '시집'
+  const isLarge = index % 19 === 8 || index % 29 === 14
+  const isHardcover = !isMagazine && !isPamphlet && (index % 11 === 0 || isLarge)
+  const format: BookFormat = isMagazine
+    ? '잡지'
+    : isPamphlet
+      ? '팸플릿'
+      : isLarge
+        ? '대형본'
+        : isHardcover
+          ? '양장본'
+          : isPoetry || index % 7 === 2
+            ? '문고본'
+            : '단행본'
+  const binding: BookBinding = isMagazine || isPamphlet ? '중철' : isHardcover ? '양장' : bindings[index % bindings.length]
+  const condition: BookCondition = conditions[(index + Math.floor(index / 9)) % conditions.length]
+  const heightCm = isLarge
+    ? 25.5 + (index % 4) * 0.8
+    : isMagazine
+      ? 24 + (index % 3) * 1.2
+      : isPamphlet
+        ? 18.2 + (index % 4) * 0.7
+        : isPoetry
+          ? 17.2 + (index % 5) * 0.55
+          : 19.1 + (index % 8) * 0.65
+  const widthCm = isMagazine
+    ? 18.2 + (index % 4) * 0.8
+    : isLarge
+      ? 18.8 + (index % 3) * 0.7
+      : 12.4 + (index % 6) * 0.5
+  const thicknessCm = isPamphlet
+    ? 0.35 + (index % 4) * 0.16
+    : isMagazine
+      ? 0.75 + (index % 5) * 0.2
+      : isHardcover
+        ? 2.4 + (index % 5) * 0.32
+        : 1.1 + (index % 8) * 0.26
+  const pageCount = Math.round(
+    isPamphlet ? 24 + (index % 8) * 8 : isMagazine ? 64 + (index % 6) * 16 : 128 + (index % 13) * 28,
+  )
+  const spineTitleDirection: SpineTitleDirection =
+    isPamphlet && index % 3 !== 0 ? '무제' : isMagazine || index % 6 === 0 ? '가로' : '세로'
+
+  return {
+    format,
+    binding,
+    condition,
+    heightCm: Number(heightCm.toFixed(1)),
+    widthCm: Number(widthCm.toFixed(1)),
+    thicknessCm: Number(thicknessCm.toFixed(1)),
+    pageCount,
+    spineTitleDirection,
+    spineLabel: index % 5 === 0 ? `K-${String(100 + index).slice(-3)}` : undefined,
+    hasBand: !isPamphlet && index % 9 === 4,
+    hasLibrarySticker: index % 7 === 1 || index % 13 === 0,
+  }
+}
 
 export const sampleBooks: BibliographicRecord[] = titles.map((title, index) => {
   const year = 1900 + index
   const materialType = index % 17 === 0 || index % 23 === 0 ? '잡지' : types[index % types.length]
   const month = materialType === '잡지' || index % 4 === 0 ? (index % 12) + 1 : undefined
   const subject = subjects[index % subjects.length]
+  const physical = getPhysicalProfile(index, materialType)
 
   return {
     id: `sample-${year}-${String(index + 1).padStart(3, '0')}`,
@@ -141,5 +213,6 @@ export const sampleBooks: BibliographicRecord[] = titles.map((title, index) => {
     spineColor: colors[index % colors.length],
     spineHeight: 116 + ((index * 19) % 76),
     spineWidth: 24 + ((index * 7) % 26),
+    ...physical,
   }
 })

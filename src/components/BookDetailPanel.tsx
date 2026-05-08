@@ -26,6 +26,19 @@ export function BookDetailPanel({ book }: BookDetailPanelProps) {
     ['검증 등급', book.verifiedLevel],
     ['출판지', book.publicationPlace],
     ['분류', book.classification],
+    ['판형', book.format],
+    ['장정', book.binding],
+    ['쪽수', book.pageCount ? `${book.pageCount}쪽` : undefined],
+    [
+      '크기',
+      book.heightCm && book.thicknessCm
+        ? `${book.heightCm} × ${book.thicknessCm} cm`
+        : book.heightCm
+          ? `${book.heightCm} cm`
+          : undefined,
+    ],
+    ['상태', book.condition],
+    ['책등 표기', book.spineTitleDirection],
   ].filter((row): row is [string, string] => Boolean(row[1]))
 
   return (
