@@ -86,7 +86,9 @@
 
 .year-step,
 .mode-toggle button,
-.shelf-style-toggle button {
+.shelf-style-toggle button,
+.fullscreen-open-button,
+.fullscreen-close-button {
   border: 1px solid rgba(80, 58, 36, 0.32);
   background: #efe2c3;
   color: #3b2c21;
@@ -158,7 +160,9 @@
 }
 
 .mode-toggle button,
-.shelf-style-toggle button {
+.shelf-style-toggle button,
+.fullscreen-open-button,
+.fullscreen-close-button {
   min-height: 42px;
   padding: 0 14px;
   white-space: nowrap;
@@ -203,6 +207,24 @@
   white-space: nowrap;
 }
 
+.shelf-heading-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.shelf-heading-actions p {
+  color: #715f4d;
+  white-space: nowrap;
+}
+
+.fullscreen-open-button {
+  border-color: rgba(72, 48, 28, 0.46);
+  background: #4b3323;
+  color: #f5dfb0;
+  box-shadow: 0 8px 18px rgba(65, 43, 25, 0.14);
+}
+
 .shelf-view {
   min-height: 620px;
   padding: 28px 24px 18px;
@@ -238,7 +260,7 @@
   position: relative;
   display: flex;
   align-items: end;
-  min-height: 142px;
+  min-height: var(--shelf-row-min-height);
   margin-bottom: 16px;
   padding: 0 14px 17px;
   background:
@@ -276,21 +298,21 @@
   align-items: end;
   gap: var(--row-gap);
   width: 100%;
-  min-height: 126px;
+  min-height: var(--shelf-books-min-height);
   padding-left: var(--row-inset);
   overflow: visible;
   z-index: 1;
 }
 
 .shelf-archive .wood-shelf {
-  min-height: 148px;
+  min-height: calc(var(--shelf-row-min-height) + 6px);
   background:
     linear-gradient(to bottom, rgba(17, 18, 16, 0.2), transparent 23%),
     linear-gradient(to bottom, transparent 0 calc(100% - 20px), #35342e calc(100% - 20px), #767064 calc(100% - 6px), #454137 100%);
 }
 
 .shelf-bookstore .wood-shelf {
-  min-height: 139px;
+  min-height: calc(var(--shelf-row-min-height) - 3px);
   margin-bottom: 13px;
 }
 
@@ -303,9 +325,9 @@
   width: var(--spine-width);
   height: var(--spine-height);
   min-width: 12px;
-  max-height: 216px;
+  max-height: none;
   margin-bottom: var(--baseline-offset);
-  padding: 11px 3px 22px;
+  padding: 0;
   border: 1px solid rgba(31, 19, 13, 0.5);
   background:
     linear-gradient(180deg, rgba(255, 244, 214, var(--edge-wear)) 0 2px, transparent 18px, transparent calc(100% - 20px), rgba(42, 27, 17, 0.22) 100%),
@@ -319,6 +341,7 @@
     inset -4px 0 8px rgba(0, 0, 0, 0.32),
     3px 0 8px rgba(20, 12, 7, 0.22);
   cursor: pointer;
+  overflow: hidden;
   transform: rotate(var(--spine-tilt));
   transform-origin: bottom center;
   transition: transform 140ms ease, filter 140ms ease;
@@ -358,6 +381,8 @@
 .book-spine:focus-visible,
 .mode-toggle button:focus-visible,
 .shelf-style-toggle button:focus-visible,
+.fullscreen-open-button:focus-visible,
+.fullscreen-close-button:focus-visible,
 .year-step:focus-visible,
 .year-slider:focus-visible {
   outline: 3px solid #b88a34;
@@ -365,33 +390,36 @@
 }
 
 .spine-title {
-  display: block;
-  max-height: calc(var(--spine-height) - 36px);
+  position: absolute;
+  top: var(--title-area-top);
+  right: 3px;
+  bottom: var(--title-area-bottom);
+  left: 3px;
+  display: grid;
+  place-items: center;
   overflow: hidden;
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-size: 12px;
-  line-height: 1.1;
+  font-size: var(--title-font-size);
+  line-height: var(--title-line-height);
   font-weight: 700;
   letter-spacing: 0;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.38);
-  z-index: 1;
-}
-
-.title-가로 .spine-title {
-  width: calc(var(--spine-width) - 7px);
-  max-height: none;
-  writing-mode: horizontal-tb;
-  font-size: 10px;
-  line-height: 1.18;
   word-break: keep-all;
+  z-index: 4;
 }
 
-.title-무제 .spine-title {
-  max-width: calc(var(--spine-width) - 6px);
-  color: rgba(255, 241, 205, 0.7);
-  font-size: 9px;
+.title-horizontal .spine-title {
+  right: 4px;
+  bottom: auto;
+  left: 4px;
+  min-height: 32px;
+  max-height: calc(var(--spine-height) - var(--title-area-top) - var(--title-area-bottom));
   writing-mode: horizontal-tb;
+  line-height: var(--title-line-height);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .format-잡지 {
@@ -431,8 +459,12 @@
   left: 50%;
   transform: translateX(-50%);
   color: rgba(255, 239, 198, 0.86);
-  font-size: 10px;
-  z-index: 1;
+  font-size: var(--year-font-size);
+  line-height: 1;
+  max-width: calc(var(--spine-width) - 5px);
+  overflow: hidden;
+  white-space: nowrap;
+  z-index: 4;
 }
 
 .spine-top-rule {
@@ -457,12 +489,12 @@
   font-size: 9px;
   font-weight: 700;
   text-align: center;
-  z-index: 2;
+  z-index: 5;
 }
 
 .publisher-mark {
   position: absolute;
-  bottom: 21px;
+  bottom: var(--publisher-bottom);
   left: 50%;
   width: min(18px, calc(var(--spine-width) - 4px));
   height: 14px;
@@ -472,7 +504,7 @@
   font-size: 9px;
   line-height: 13px;
   text-align: center;
-  z-index: 1;
+  z-index: 4;
 }
 
 .library-sticker {
@@ -485,12 +517,13 @@
   background: var(--label-tone);
   border: 1px solid rgba(55, 42, 31, 0.32);
   color: rgba(45, 36, 29, 0.72);
-  font-size: 8px;
+  font-size: var(--sticker-font-size);
   font-weight: 700;
   line-height: 1.15;
   overflow: hidden;
   text-align: center;
-  z-index: 3;
+  white-space: nowrap;
+  z-index: 5;
 }
 
 .aging-marks {
@@ -606,6 +639,104 @@
   margin-top: 8px;
 }
 
+.shelf-fullscreen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px;
+  background:
+    linear-gradient(180deg, rgba(16, 11, 8, 0.88), rgba(31, 22, 16, 0.94)),
+    radial-gradient(circle at 50% 12%, rgba(218, 181, 112, 0.16), transparent 42rem);
+  color: #f0dfbc;
+  z-index: 20;
+}
+
+.fullscreen-topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border: 1px solid rgba(231, 201, 143, 0.18);
+  background: rgba(48, 34, 23, 0.78);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22);
+}
+
+.fullscreen-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.fullscreen-meta span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(236, 207, 150, 0.22);
+  background: rgba(22, 15, 10, 0.32);
+  color: #ead5a5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fullscreen-close-button {
+  border-color: rgba(236, 207, 150, 0.36);
+  background: #e5d1a5;
+  color: #2f241b;
+}
+
+.fullscreen-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 318px);
+  gap: 16px;
+  min-height: 0;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.fullscreen-shelf-stage {
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: 1px solid rgba(231, 201, 143, 0.16);
+  background:
+    linear-gradient(90deg, rgba(11, 7, 4, 0.46), transparent 9%, transparent 91%, rgba(11, 7, 4, 0.5)),
+    rgba(74, 52, 34, 0.42);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.34), 0 24px 60px rgba(0, 0, 0, 0.34);
+  overflow: auto;
+}
+
+.fullscreen-shelf-stage .shelf-view {
+  min-height: calc(100svh - 128px);
+  padding: 42px 36px 26px;
+  border-width: 16px;
+}
+
+.fullscreen-shelf-stage .wood-shelf {
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+}
+
+.fullscreen-detail {
+  min-width: 0;
+  overflow: auto;
+}
+
+.fullscreen-detail .detail-panel {
+  position: static;
+  max-height: calc(100svh - 92px);
+  overflow: auto;
+  background: rgba(253, 247, 231, 0.92);
+}
+
 @media (max-width: 980px) {
   .app-shell {
     padding: 18px;
@@ -642,6 +773,23 @@
   .detail-panel {
     position: static;
   }
+
+  .fullscreen-body {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .fullscreen-shelf-stage {
+    overflow: visible;
+  }
+
+  .fullscreen-shelf-stage .shelf-view {
+    min-height: 680px;
+  }
+
+  .fullscreen-detail .detail-panel {
+    max-height: none;
+  }
 }
 
 @media (max-width: 620px) {
@@ -663,6 +811,12 @@
     flex-direction: column;
   }
 
+  .shelf-heading-actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+
   .shelf-view {
     min-height: 520px;
     padding-inline: 12px;
@@ -671,5 +825,32 @@
 
   .wood-shelf {
     padding-inline: 8px;
+  }
+
+  .shelf-fullscreen {
+    padding: 10px;
+  }
+
+  .fullscreen-topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fullscreen-close-button {
+    width: 100%;
+  }
+
+  .fullscreen-shelf-stage {
+    padding: 6px;
+  }
+
+  .fullscreen-shelf-stage .shelf-view {
+    min-height: 620px;
+    padding: 24px 12px 16px;
+    border-width: 10px;
+  }
+
+  .fullscreen-shelf-stage .wood-shelf {
+    margin-bottom: 15px;
   }
 }

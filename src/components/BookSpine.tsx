@@ -1,25 +1,29 @@
 import type { BibliographicRecord, ShelfStyle } from '../types'
 import { getSpineStyle } from '../utils/spineStyle'
+import { getSpineTextLayout } from '../utils/spineText'
 
 interface BookSpineProps {
   book: BibliographicRecord
   shelfStyle: ShelfStyle
+  visualScale?: number
   isSelected: boolean
   onSelect: (book: BibliographicRecord) => void
 }
 
-export function BookSpine({ book, shelfStyle, isSelected, onSelect }: BookSpineProps) {
-  const titleDirection = book.spineTitleDirection ?? '세로'
-  const titleText = titleDirection === '무제' ? book.spineLabel : book.title
+export function BookSpine({ book, shelfStyle, visualScale = 1, isSelected, onSelect }: BookSpineProps) {
+  const textLayout = getSpineTextLayout(book, shelfStyle, visualScale)
   const conditionClass = book.condition === '심한 마모' ? 'condition-heavy-wear' : `condition-${book.condition ?? '깨끗함'}`
   const spineClassName = [
     'book-spine',
     `format-${book.format ?? book.materialType}`,
     `binding-${book.binding ?? '미상'}`,
     conditionClass,
-    `title-${titleDirection}`,
-    book.hasBand ? 'has-band' : '',
-    book.hasLibrarySticker ? 'has-library-sticker' : '',
+    `title-${textLayout.titleMode}`,
+    textLayout.showBand ? 'has-band' : '',
+    textLayout.showLibrarySticker ? 'has-library-sticker' : '',
+    textLayout.showYear ? 'has-year' : '',
+    textLayout.showPublisherMark ? 'has-publisher-mark' : '',
+    textLayout.showOrnaments ? 'has-ornaments' : '',
     isSelected ? 'selected' : '',
   ]
     .filter(Boolean)
@@ -29,7 +33,7 @@ export function BookSpine({ book, shelfStyle, isSelected, onSelect }: BookSpineP
     <button
       type="button"
       className={spineClassName}
-      style={getSpineStyle(book, shelfStyle)}
+      style={{ ...getSpineStyle(book, shelfStyle, visualScale), ...textLayout.cssVariables }}
       onClick={(event) => {
         event.stopPropagation()
         onSelect(book)
@@ -37,19 +41,21 @@ export function BookSpine({ book, shelfStyle, isSelected, onSelect }: BookSpineP
       title={`${book.title}, ${book.author}, ${book.publishedYear}년`}
       aria-label={`${book.title} 상세 보기`}
     >
-      <span className="spine-top-rule" aria-hidden="true" />
-      {book.hasBand ? <span className="spine-band" aria-hidden="true">{book.publishedYear}</span> : null}
-      <span className="spine-title">{titleText}</span>
-      <span className="publisher-mark" aria-hidden="true">
-        {book.publisher.slice(0, 1)}
-      </span>
-      {book.hasLibrarySticker || shelfStyle === 'archive' ? (
+      {textLayout.showOrnaments ? <span className="spine-top-rule" aria-hidden="true" /> : null}
+      {textLayout.showBand ? <span className="spine-band" aria-hidden="true">{book.publishedYear}</span> : null}
+      <span className="spine-title">{textLayout.displayTitle}</span>
+      {textLayout.showPublisherMark ? (
+        <span className="publisher-mark" aria-hidden="true">
+          {book.publisher.slice(0, 1)}
+        </span>
+      ) : null}
+      {textLayout.showLibrarySticker ? (
         <span className="library-sticker" aria-hidden="true">
           {book.spineLabel ?? String(book.publishedYear).slice(2)}
         </span>
       ) : null}
-      <span className="spine-year">{book.hasBand ? '' : book.publishedYear}</span>
-      <span className="aging-marks" aria-hidden="true" />
+      {textLayout.showYear ? <span className="spine-year">{book.publishedYear}</span> : null}
+      {textLayout.showOrnaments ? <span className="aging-marks" aria-hidden="true" /> : null}
     </button>
   )
 }

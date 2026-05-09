@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { ArchiveNote } from './components/ArchiveNote'
 import { BookDetailPanel } from './components/BookDetailPanel'
@@ -12,6 +12,16 @@ import { getBooksForMode } from './utils/bookFilters'
 
 const minYear = 1900
 const maxYear = 1980
+const modeLabels: Record<ShelfMode, string> = {
+  year: '그해 나온 책',
+  cumulative: '그해까지의 서가',
+  magazine: '잡지 가판대',
+}
+const shelfStyleLabels: Record<ShelfStyle, string> = {
+  study: '서재',
+  bookstore: '헌책방',
+  archive: '서고',
+}
 
 function getEmptyMessage(mode: ShelfMode, year: number) {
   if (mode === 'magazine') {
@@ -30,6 +40,7 @@ function App() {
   const [mode, setMode] = useState<ShelfMode>('cumulative')
   const [shelfStyle, setShelfStyle] = useState<ShelfStyle>('study')
   const [selectedBook, setSelectedBook] = useState<BibliographicRecord>()
+  const [isShelfFullscreen, setIsShelfFullscreen] = useState(false)
 
   const visibleBooks = useMemo(
     () => getBooksForMode(sampleBooks, selectedYear, mode),
@@ -45,6 +56,21 @@ function App() {
     setMode(nextMode)
     setSelectedBook(undefined)
   }
+
+  useEffect(() => {
+    if (!isShelfFullscreen) {
+      return
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsShelfFullscreen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isShelfFullscreen])
 
   return (
     <main className="app-shell">
@@ -84,16 +110,22 @@ function App() {
                   ? '그해 새로 놓인 책'
                   : mode === 'magazine'
                     ? '그해의 잡지 가판대'
-                    : '그해까지 남아 있던 책장'}
+                  : '그해까지 남아 있던 책장'}
               </h2>
             </div>
-            <p>{visibleBooks.length}건 표시</p>
+            <div className="shelf-heading-actions">
+              <p>{visibleBooks.length}건 표시</p>
+              <button type="button" className="fullscreen-open-button" onClick={() => setIsShelfFullscreen(true)}>
+                책장 크게 보기
+              </button>
+            </div>
           </div>
           <ShelfView
             books={visibleBooks}
             shelfStyle={shelfStyle}
             selectedBook={selectedBook}
             emptyMessage={getEmptyMessage(mode, selectedYear)}
+            visualScale={1.32}
             onSelectBook={setSelectedBook}
             onClearSelection={() => setSelectedBook(undefined)}
           />
@@ -102,6 +134,37 @@ function App() {
       </section>
 
       <ArchiveNote />
+
+      {isShelfFullscreen ? (
+        <div className="shelf-fullscreen" role="dialog" aria-modal="true" aria-label="책장 크게 보기">
+          <div className="fullscreen-topbar">
+            <div className="fullscreen-meta" aria-label="현재 책장 정보">
+              <span>{selectedYear}년</span>
+              <span>{modeLabels[mode]}</span>
+              <span>{shelfStyleLabels[shelfStyle]}</span>
+            </div>
+            <button type="button" className="fullscreen-close-button" onClick={() => setIsShelfFullscreen(false)}>
+              닫기
+            </button>
+          </div>
+          <div className="fullscreen-body">
+            <div className="fullscreen-shelf-stage">
+              <ShelfView
+                books={visibleBooks}
+                shelfStyle={shelfStyle}
+                selectedBook={selectedBook}
+                emptyMessage={getEmptyMessage(mode, selectedYear)}
+                visualScale={2}
+                onSelectBook={setSelectedBook}
+                onClearSelection={() => setSelectedBook(undefined)}
+              />
+            </div>
+            <div className="fullscreen-detail">
+              <BookDetailPanel book={selectedBook} />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
   )
 }
